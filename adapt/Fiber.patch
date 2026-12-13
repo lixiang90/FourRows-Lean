@@ -1,0 +1,40 @@
+--- a/OAI/NumberTheory/Transcendence/Geo/Katz/Fiber.lean
++++ b/OAI/NumberTheory/Transcendence/Geo/Katz/Fiber.lean
+@@ -75,0 +76,26 @@
++private lemma coeff_id304 {S : LogSch} (F : J ⥤ LogFam S)
++    (α : K →+* S.X.𝒪.Sections) (x : hcell F W i) :
++    HEq (hcoeff F α W i x) x := HEq.rfl
++
++private lemma cohnat_heq304 {P P' Q Q' : Jᵒᵖ ⥤ Cx.{0}}
++    (e : P = P') (d : Q = Q') {f : Cx.NatX P Q} {g : Cx.NatX P' Q'}
++    (hf : HEq f g) {x : (W.coh P).H i} {y : (W.coh P').H i} (hx : HEq x y) :
++    HEq ((W.cohNat f).H i x) ((W.cohNat g).H i y) := by
++  subst P' Q'
++  cases eq_of_heq hf
++  cases eq_of_heq hx
++  rfl
++
++private lemma hyper304 {P Q : J ⥤ DiffSpace} (S : DiffSpace.SheafTheory)
++    (f : Q ⟶ P) {x : (S.coeffs P).hcell W i} {y : (W.coh (S.hyper.eval P)).H i}
++    (hx : HEq x y) :
++    HEq ((S.nat f).hcell W i x) ((W.cohNat (S.hyper.nat f)).H i y) :=
++  cohnat_heq304 W i (S.hyper_eval P).symm (S.hyper_eval Q).symm
++    (heq_of_eq (S.hyper_nat f).symm) hx
++
++private lemma augment304 {Q : J ⥤ DiffSpace} (s : DiffSpace.Scalars Q ℂ) (z) :
++    HEq (s.over.constMap.single.arrow.hcell W i z) ((W.cohNat s.augment).H i z) :=
++  (heq_of_eq (DFunLike.congr_fun (Coeffs.Hom.hcell_arrow s.over.constMap.single W i) z)).trans
++    (cohnat_heq304 W i rfl (DiffSpace.deRham.hyper_eval Q).symm
++      (heq_of_eq s.augment_eq.symm) HEq.rfl)
++
+@@ -81,4 +107,6 @@
+-  have ex : compare κ Y W i x = (W.cohNat ((NtoHol κ).whisker Y.op)).H i x := rfl
+-  have ez : betti κ Y W i z = (W.cohNat ((toHol κ).whisker Y.op)).H i z :=
+-    (DFunLike.congr_fun (Coeffs.Hom.hcell_arrow (c κ Y).single W i) z).trans rfl
+-  exact ex.symm.trans (h.trans ez)
++  have ex : HEq (compare κ Y W i x) ((W.cohNat ((NtoHol κ).whisker Y.op)).H i x) :=
++    hyper304 W i DiffSpace.deRham (Functor.whiskerLeft Y (compareSpaces κ))
++      (coeff_id304 W i (alg Y) (LogSch.spScalars K) x)
++  have ez : HEq (betti κ Y W i z) ((W.cohNat ((toHol κ).whisker Y.op)).H i z) :=
++    augment304 W i ((Geo.holScalars κ).reindex Y) z
++  exact eq_of_heq (ex.symm.trans ((heq_of_eq h).trans ez))

@@ -1,0 +1,13 @@
+def hyperView304 {I : Type*} [Category* I] (S : DiffSpace.SheafTheory)
+    (A : I ⥤ DiffSpace) (F : J ⥤ I) (Y : Cell J) (i : ℤ) :
+    ((S.coeffs A).pre F).hcell Y i ≃+ Piece.H F Y i (S.hyper.eval A) :=
+  Piece.view F Y i (S.coeffs A)
+
+private lemma hyperView304_over {I K : Type*} [Category* I] [Category* K]
+    (S : DiffSpace.SheafTheory) (A : I ⥤ DiffSpace) (B : K ⥤ DiffSpace) (G : I ⥤ K)
+    (t : G ⋙ B ⟶ A) (F : J ⥤ I) (Y : Cell J) (i : ℤ)
+    (x : ((S.coeffs A).pre F).hcell Y i) :
+    hyperView304 S B (F ⋙ G) Y i (((S.nat t).pre F).hcell Y i x) =
+      Piece.map F Y i (Q := G.op ⋙ S.hyper.eval B) (S.hyper.nat t)
+        (hyperView304 S A F Y i x) :=
+  Piece.view_over F Y i G (Q := S.coeffs B) (S.nat t) x

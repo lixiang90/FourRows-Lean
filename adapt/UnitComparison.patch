@@ -1,0 +1,93 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Absolute/UnitComparison.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Absolute/UnitComparison.lean
+@@ -181,0 +182,32 @@
++def diffSymbol304 (D : DiffSpace) {y : D.pl.log.GRaw} (hy : D.pl.log.gGlobal y) :
++    (DiffSpace.derived.obj D).H 1 :=
++  D.diff.symbol hy
++
++private lemma diffSymbol304_heq (D : DiffSpace) {y : D.pl.log.GRaw}
++    (hy : D.pl.log.gGlobal y) :
++    HEq (diffSymbol304 D hy) (D.diff.symbol hy) := HEq.rfl
++
++private lemma diffSymbol304_into (D : DiffSpace) {y : D.pl.log.GRaw}
++    (hy : D.pl.log.gGlobal y) :
++    diffSymbol304 D hy =
++      (DiffSpace.into.app D).H 1 ((DiffSpace.sections.obj D).cl (D.diff.gDlog₁ hy)) := rfl
++
++private lemma cast_series304 {P P' Q : Series.{0} (Sn p)} (e : P = P')
++    (f : P'.Map Q) : HEq (show P.Map Q from by rw [e]; exact f) f := by
++  subst P'
++  rfl
++
++private lemma trunc_heq304 (p : ℕ) [Fact p.Prime] :
++    HEq (logTruncate p) (snTruncate p) :=
++  cast_series304 (logSeries_eq p) (snTruncate p)
++
++private lemma here_cast304 {P P' Q : Series.{0} (Sn p)} (e : P = P')
++    (f : P'.Map Q) (g : P.Map Q) (hg : HEq g f) (B : Sn p) (L : ℕ)
++    {x : ((P L).obj (op B)).H 1} {y : ((P' L).obj (op B)).H 1}
++    (h : HEq x y) :
++    ((g L).app (op B)).H 1 x = ((f L).app (op B)).H 1 y := by
++  subst P'
++  cases eq_of_heq hg
++  cases eq_of_heq h
++  rfl
++
+@@ -184 +216 @@
+-  B.family.diff.symbol hy
++  diffSymbol304 B.family.space hy
+@@ -193 +225,21 @@
+-lemma sn_matches :
++section
++variable {k : Type} [CommRing k] {F : Sn p ⥤ Families k}
++    (h : Permits F) {z : (F.obj B).total.log.GRaw}
++    (hz : (F.obj B).total.log.gGlobal z)
++
++private def familySymbol304 :
++    ((LogFam.coeffs F).Rsections.obj (op B)).H 1 :=
++  (F.obj B).diff.symbol hz
++
++private lemma family_heq304 :
++    HEq (diffSymbol304 (F.obj B).space hz) (familySymbol304 (F := F) B hz) :=
++  diffSymbol304_heq (F.obj B).space hz
++
++private lemma fine_family304 :
++    here B 1 (h.basic L) ((chart F).symbol L B z) =
++      (((h.baseTray.toTrunc L).arrow.cdga.cx.rg).app (op B)).H 1 (familySymbol304 (F := F) B hz) :=
++  DiffSh.AllowsBase.fine_symbol hz (h B) _ rfl L
++
++end
++
++private lemma sn_matches_raw304 :
+@@ -195,2 +247,14 @@
+-      here B 1 ((snOmega p).toTrunc L) (logClass B hy) :=
+-  DiffSh.AllowsBase.fine_symbol hy (permits p B) _ rfl L
++      ((snTruncate p L).app (op B)).H 1 (familySymbol304 (F := snF p) B hy) :=
++  fine_family304 L B (permits p) hy
++
++private lemma trunc_applied304 :
++    ((logTruncate p L).app (op B)).H 1 (logClass B hy) =
++      ((snTruncate p L).app (op B)).H 1 (familySymbol304 (F := snF p) B hy) :=
++  here_cast304 (logSeries_eq p) (snTruncate p) (logTruncate p) (trunc_heq304 p) B L
++    (x := logClass B hy) (y := familySymbol304 (F := snF p) B hy)
++    (family_heq304 (F := snF p) B hy)
++
++private lemma sn_matches304 :
++    here B 1 (snBasic p L) ((snChart p).symbol L B y) =
++      ((logTruncate p L).app (op B)).H 1 (logClass B hy) :=
++  (sn_matches_raw304 L B hy).trans (trunc_applied304 L B hy).symm
+@@ -208,0 +273,7 @@
++private lemma diffSymbol304_natural {D E : DiffSpace} (f : E ⟶ D)
++    {y z} (hy : D.pl.log.gGlobal y) (hz : E.pl.log.gGlobal z)
++    (he : f.arrow.toMap.log.gRawMap y = z) :
++    (DiffSpace.derived.map f).H 1 (diffSymbol304 D hy) =
++      diffSymbol304 E hz :=
++  symbol_allows f.allows hy hz he
++
+@@ -216 +287,2 @@
+-  exact symbol_allows (LogFam.Map.allows B.logJ) hy (gGlobal_gUnitRaw b) he
++  exact (diffSymbol304_natural (LogFam.Map.space B.logJ) hy (gGlobal_gUnitRaw b) he).trans
++    (diffSymbol304_into _ (gGlobal_gUnitRaw b))
+@@ -225 +297 @@
+-  exact witness_single B 1 L _ _ _ (sn_matches L B hy)
++  exact witness_single B 1 L _ _ _ (sn_matches304 L B hy)

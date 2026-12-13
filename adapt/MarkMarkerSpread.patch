@@ -1,0 +1,98 @@
+--- a/OAI/NumberTheory/Transcendence/MumfordTate/M/MarkMarkerSpread.lean
++++ b/OAI/NumberTheory/Transcendence/MumfordTate/M/MarkMarkerSpread.lean
+@@ -80,3 +80,4 @@
+-    {xa : C'.chartH C'.aff W i} {xb : D.chartH D.aff W i}
+-    (h : ∃ z : ℤ, z ≠ 0 ∧ ∃ x, a.chartPull a.aff W i x = z • xa ∧
+-      b.chartPull b.aff W i x = z • xb) :
++    (xa : Module.Basis I ℚ[X] (C'.chartH C'.aff W i))
++    (xb : Module.Basis I ℤ_[p.val][X] (D.chartH D.aff W i))
++    (h : ∀ j, ∃ z : ℤ, z ≠ 0 ∧ ∃ x, a.chartPull a.aff W i x = z • xa j ∧
++      b.chartPull b.aff W i x = z • xb j) :
+@@ -85,2 +86,3 @@
+-    w.chartPull w.aff W i xb = v.chartPull v.aff W i xa := by
+-  obtain ⟨z,hz,x,r,s⟩ := h
++    ∀ j, w.chartPull w.aff W i (xb j) = v.chartPull v.aff W i (xa j) := by
++  intro v w j
++  obtain ⟨z,hz,x,r,s⟩ := h j
+@@ -90 +91,0 @@
+-  intro v w
+@@ -93 +94 @@
+-      ← map_zsmul, ← map_zsmul, ← r, ← s]
++      ← map_zsmul (w.chartPull w.aff W i), ← map_zsmul (v.chartPull v.aff W i), ← r, ← s]
+@@ -95,0 +97,19 @@
++
++omit [CohFacts] [NcfFacts] in
++private lemma supply304 {p : Nat.Primes} {g : R →+* ℤ_[p.val]}
++    {D : NcfLine J ι ℤ_[p.val]} {E : NcfLine J ι ℚ_[p.val]}
++    (a : C'.Cart f C) (b : D.Cart g C)
++    {u : R →+* ℚ_[p.val]} (c : E.Cart u C)
++    (ua : (algebraMap ℚ ℚ_[p.val]).comp f = u)
++    (ub : (algebraMap ℤ_[p.val] ℚ_[p.val]).comp g = u)
++    (xa : Module.Basis I ℚ[X] (C'.chartH C'.aff W i))
++    (xb : Module.Basis I ℤ_[p.val][X] (D.chartH D.aff W i))
++    (h : ∀ j, ∃ z : ℤ, z ≠ 0 ∧ ∃ x, a.chartPull a.aff W i x = z • xa j ∧
++      b.chartPull b.aff W i x = z • xb j)
++    {P : Prop}
++    (k : ∀ (v : E.Cart (algebraMap ℚ ℚ_[p.val]) C')
++        (w : E.Cart (algebraMap ℤ_[p.val] ℚ_[p.val]) D),
++      v = c.factor a _ ua → w = c.factor b _ ub →
++      (∀ j, w.chartPull w.aff W i (xb j) = v.chartPull v.aff W i (xa j)) → P) :
++    P :=
++  k (c.factor a _ ua) (c.factor b _ ub) rfl rfl (agrees a b c ua ub xa xb h)
+@@ -102,2 +122,2 @@
+-    {D : NcfLine S.J S.ι ℤ_[p.val]} (b : D.Beacon S.r)
+-    (ua : D.UniformChart D.aff S.markCell) (ui : D.UniformChart D.inv S.markCell)
++    {D : NcfLine (Cube (Fin S.n)) S.ι ℤ_[p.val]} (b : D.Beacon S.r)
++    (ua : D.UniformChart D.aff (Cube.baseCell (Fin S.n))) (ui : D.UniformChart D.inv (Cube.baseCell (Fin S.n)))
+@@ -105 +125 @@
+-    {E : NcfLine S.J S.ι ℚ_[p.val]}
++    {E : NcfLine (Cube (Fin S.n)) S.ι ℚ_[p.val]}
+@@ -109,2 +129,2 @@
+-    (he : ∀ j, w.chartPull w.aff S.markCell S.r (e' j) =
+-      v.chartPull v.aff S.markCell S.r (e j)) :
++    (he : ∀ j, w.chartPull w.aff (Cube.baseCell (Fin S.n)) S.r (e' j) =
++      v.chartPull v.aff (Cube.baseCell (Fin S.n)) S.r (e j)) :
+@@ -117 +137 @@
+-  exact (uniform S.C S.C.aff S.markCell).cart_series v S.beacon h i
++  exact (uniform S.C S.C.aff (Cube.baseCell (Fin S.n))).cart_series v S.beacon h i
+@@ -119,0 +140,32 @@
++
++private lemma beacons304
++    {S : Stage}
++    {R : Type} [CommRing R] {f : R →+* ℚ} {C : NcfLine (Cube (Fin S.n)) S.ι R}
++    (b₀ : C.Beacon S.r) (a : S.C.Cart f C) (ha : a.beacon b₀ = S.beacon)
++    {p : Nat.Primes} {g : R →+* ℤ_[p.val]} {D : NcfLine (Cube (Fin S.n)) S.ι ℤ_[p.val]}
++    (b : D.Cart g C) {u : R →+* ℚ_[p.val]} {E : NcfLine (Cube (Fin S.n)) S.ι ℚ_[p.val]}
++    (c : E.Cart u C)
++    (uf : (algebraMap ℚ ℚ_[p.val]).comp f = u)
++    (ub : (algebraMap ℤ_[p.val] ℚ_[p.val]).comp g = u) :
++    (c.factor b _ ub).beacon (b.beacon b₀) = (c.factor a _ uf).beacon S.beacon :=
++  (c.beacon_factor b _ ub b₀).trans ((c.beacon_factor a _ uf b₀).symm.trans
++    (congrArg (fun x => (c.factor a _ uf).beacon x) ha))
++
++private lemma assemble_at304 [NcfFacts] [CenterExcision]
++    {S : Stage} {I : Type} [Fintype I] (e : S.C.AffBasis S.r I)
++    {R : Type} [CommRing R] {f : R →+* ℚ} {C : NcfLine (Cube (Fin S.n)) S.ι R}
++    (b₀ : C.Beacon S.r) (a : S.C.Cart f C) (ha : a.beacon b₀ = S.beacon)
++    {p : Nat.Primes} {g : R →+* ℤ_[p.val]} {D : NcfLine (Cube (Fin S.n)) S.ι ℤ_[p.val]}
++    (b : D.Cart g C) {u : R →+* ℚ_[p.val]} {E : NcfLine (Cube (Fin S.n)) S.ι ℚ_[p.val]}
++    (c : E.Cart u C) (ua : D.UniformChart D.aff (Cube.baseCell (Fin S.n)))
++    (ui : D.UniformChart D.inv (Cube.baseCell (Fin S.n))) (e' : D.AffBasis S.r I)
++    (uf : (algebraMap ℚ ℚ_[p.val]).comp f = u)
++    (ub : (algebraMap ℤ_[p.val] ℚ_[p.val]).comp g = u)
++    (he : ∀ j, ∃ z : ℤ, z ≠ 0 ∧ ∃ x, a.chartPull a.aff (Cube.baseCell (Fin S.n)) S.r x = z • e j ∧
++      b.chartPull b.aff (Cube.baseCell (Fin S.n)) S.r x = z • e' j) :
++    Nonempty (S.Modelℓ p.val e) := by
++  refine supply304 (J := Cube (Fin S.n)) (W := (Cube.baseCell (Fin S.n))) (i := S.r) a b c uf ub e e' he ?_
++  intro v w hv hw h
++  refine exists_modelℓ e p (b.beacon b₀) ua ui e' v w ?_ h
++  rw [hv, hw]
++  exact beacons304 (S := S) b₀ a ha b c uf ub
+@@ -126 +178 @@
+-  obtain ⟨n, ⟨k⟩⟩ := (uniform S.C S.C.inv S.markCell).exists_fin_basis S.r
++  obtain ⟨n, ⟨k⟩⟩ := (uniform S.C S.C.inv (Cube.baseCell (Fin S.n))).exists_fin_basis S.r
+@@ -138,3 +190 @@
+-  refine exists_modelℓ e p (b.beacon b₀) ua ui e'
+-    (c.factor a _ rfl) (c.factor b _ ub) ?_ (fun j => agrees a b c rfl ub (he j))
+-  rw [← ha, NcfLine.Cart.beacon_factor, NcfLine.Cart.beacon_factor]
++  exact assemble_at304 e b₀ a ha b c ua ui e' rfl ub he

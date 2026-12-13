@@ -1,0 +1,37 @@
+{
+  "OAI/NumberTheory/Transcendence/Deep/Absolute/UnitComparison.lean": {
+    "patch": "UnitComparison.patch",
+    "before": "0c95b5aa15ec94fc112c24c6f2c35eed81c13e1abbc32165d462cba7babaae58",
+    "after": "5ec53b825da71cf7987e6bb8ac2651cdee1f64ae3bc20c8e49ae76b99fa96b79"
+  },
+  "OAI/NumberTheory/Transcendence/Deep/Frob/Evaluation.lean": {
+    "patch": "Evaluation.patch",
+    "before": "10a245032752b657732c96d4b21cff3989934edd1610e19d5a1df9df358ac19e",
+    "after": "8236e9a9efddfeba5ec3bd3f527ac81294d7fe6ec029ee01d5876a4b61c9c422"
+  },
+  "OAI/NumberTheory/Transcendence/Deep/Frob/RelayEval.lean": {
+    "patch": "RelayEval.patch",
+    "before": "12467cbc7a666591ee98416f6c8167a82ca58215200f7dd646e5323efed2e725",
+    "after": "f8788c0d47034fb63cd3cb93f2ca692cbfe258cba83626a40a832172bd0ce827"
+  },
+  "OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean": {
+    "patch": "Reflect.patch",
+    "before": "4bfb0d0223f51b3be8d672d2f21043976f2f4911991ebbcd150afeff37a7037c",
+    "after": "af925db417edbca4603993c7d8e8b82f1a379a4a51ce7db0d03dd2993a38fd0e"
+  },
+  "OAI/NumberTheory/Transcendence/Geo/Deligne/MixedLog.lean": {
+    "patch": "MixedLog.patch",
+    "before": "45eb4e7f0f71b19118a0cf44728a674f3207ce91c8b2606640c9b34a62079a31",
+    "after": "ff061e746340dd393ebfe89e9f9e7e5ad4c893c0aca1b08c338f9a41b75195a9"
+  },
+  "OAI/NumberTheory/Transcendence/Geo/Katz/Fiber.lean": {
+    "patch": "Fiber.patch",
+    "before": "758de5dd6eb60984e4102713b5716e12f95ed27ae6fd896020b426b901c65249",
+    "after": "50c998210745d0647dbbc044f1227146b3af2f8b6111d3fbf5fd1a55fae8f546"
+  },
+  "OAI/NumberTheory/Transcendence/MumfordTate/M/MarkMarkerSpread.lean": {
+    "patch": "MarkMarkerSpread.patch",
+    "before": "87daca3daf5e169a7ba87918268451ee6800cf544a681b9e69bb18623635e507",
+    "after": "b85a90a4f0bc7a512e3fb12c5baa18dad97a48b9ba4ba58b847e32dee6c21bd1"
+  }
+}

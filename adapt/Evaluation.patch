@@ -1,0 +1,20 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Frob/Evaluation.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Frob/Evaluation.lean
+@@ -314,0 +315,12 @@
++private lemma hpre_cast304 (K : I ⥤ J) (A : Cell I) (i : ℤ)
++    {P Q : Jᵒᵖ ⥤ Cx.{0}} (e : P = Q)
++    {x : ((A.map K).coh P).H i} {y : ((A.map K).coh Q).H i} (h : HEq x y) :
++    HEq (Cx.isoH (A.cohMapIso K P) i x) (Cx.isoH (A.cohMapIso K Q) i y) := by
++  subst Q
++  cases eq_of_heq h
++  rfl
++
++private lemma cev_heq304 (A : Cell J) (i : ℤ)
++    (x : (X.allows.crystal a.pdb).hcell A i) :
++    HEq (X.cev A i x) (X.allows.cev a.pdb (a.safe_pdb _) A i x) := HEq.rfl
++
+@@ -320 +332,3 @@
+-  exact X.allows.hpre_cev _ (a.safe_pdb _) K A x
++  exact eq_of_heq ((hpre_cast304 K A i (DR_eq F) (X.cev_heq304 (A.map K) i x)).trans
++    ((heq_of_eq (X.allows.hpre_cev a.pdb (a.safe_pdb _) K A x)).trans
++      ((X.whisker K).cev_heq304 A i ((X.allows.crystal a.pdb).hpre K A i x)).symm))

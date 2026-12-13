@@ -1,0 +1,51 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Frob/RelayEval.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Frob/RelayEval.lean
+@@ -400,0 +401,17 @@
++def asCoeffs304 {T : LogSch} (F : J ⥤ LogFam T) (A : Cell J) (i : ℤ)
++    (x : LogFam.hcell F A i) : (LogFam.coeffs F).hcell A i := x
++
++private lemma hyper_pin304 {I : Type*} [Category* I] {T : LogSch}
++    (F : I ⥤ LogFam T) (Z : J ⥤ I) (A : Cell J) (i : ℤ)
++    (x : LogFam.hcell F (A.map Z) i) :
++    hyperView304 DiffSpace.deRham (LogFam.spaces F) Z A i
++        (asCoeffs304 (Z ⋙ F) A i (LogFam.hpre F Z A i x)) =
++      Piece.pin Z A i (LogFam.DR F) x := rfl
++
++private lemma hyper_mapN304 {K : Type} [CommRing K] (Z : J ⥤ SchFT K) (A : Cell J)
++    (i : ℤ) (x : (A.map Z).HN i) :
++    hyperView304 DiffSpace.deRham (LogFam.spaces (LogFam.ofSFT (Sp K))) Z A i
++        (asCoeffs304 (Fam Z) A i (A.mapN Z i x)) =
++      Piece.pin Z A i (Geo.N K) x :=
++  hyper_pin304 (LogFam.ofSFT (Sp K)) Z A i x
++
+@@ -403,4 +420,4 @@
+-    (A.map X).fromN i x = openClass X A i (A.mapN X i x) := by
+-  have h : openView X A i (A.mapN X i x) = Piece.pin X A i (Geo.N (Qpbar p)) x :=
+-    Piece.view_hpre X A i (LogFam.coeffs (LogFam.ofSFT (Sp (Qpbar p)))) x
+-  exact ((openClass_apply X A i (A.mapN X i x)).trans
++    (A.map X).fromN i x = openClass X A i (asCoeffs304 (Fam X) A i (A.mapN X i x)) := by
++  have h : openView X A i (asCoeffs304 (Fam X) A i (A.mapN X i x)) = Piece.pin X A i (Geo.N (Qpbar p)) x :=
++    hyper_mapN304 X A i x
++  exact ((openClass_apply X A i (asCoeffs304 (Fam X) A i (A.mapN X i x))).trans
+@@ -425,0 +443,7 @@
++private lemma supplies_pull304 {K : Type} [CommRing K] {Z : J ⥤ SchFT K}
++    {σ : R →+* K} (b : SFT.CartNat (Sp.map σ) Z D)
++    {L : ℕ∞} {x : H D A i} {a : (source D L).hcell A i} (ha : Supplies x a) :
++    Matches (permits_units Z) (asCoeffs304 (Fam Z) A i (pullH b A i x))
++      ((famU σ b.units (le_refl L)).hcell A i a) :=
++  (ha.map le_rfl b.units).symm
++
+@@ -427,2 +451,8 @@
+-    (overModel α c).Agrees (permits_units X) L (pullH c A i x) a :=
+-  (ha.map le_rfl c.units).symm
++    (overModel α c).Agrees (permits_units X) L (asCoeffs304 (Fam X) A i (pullH c A i x)) a :=
++  supplies_pull304 c ha
++
++private lemma fromN_pull304 (x : (A.map D).HN i) :
++    (A.map X).fromN i ((A.cartAlong c).pullN i x) =
++      openClass X A i (asCoeffs304 (Fam X) A i (pullH c A i (A.mapN D i x))) :=
++  (fromN_eq_open ((A.cartAlong c).pullN i x)).trans
++    (congrArg (fun z => openClass X A i (asCoeffs304 (Fam X) A i z)) (mapN_pull c x))
+@@ -436 +466 @@
+-  rw [fromN_eq_open, mapN_pull]
++  rw [fromN_pull304 α c]

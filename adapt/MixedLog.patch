@@ -1,0 +1,61 @@
+--- a/OAI/NumberTheory/Transcendence/Geo/Deligne/MixedLog.lean
++++ b/OAI/NumberTheory/Transcendence/Geo/Deligne/MixedLog.lean
+@@ -127,10 +127,32 @@
+-private theorem outcome_hyper {A J : Type*} [Category* A] [Category* J]
+-    (S : DiffSpace.SheafTheory) {X : A ⥤ DiffSpace} {Y : J ⥤ DiffSpace} {G : J ⥤ A}
+-    (η : G ⋙ X ⟶ Y) {I : Integrator Jᵒᵖ} {B : Jᵒᵖ ⥤ Cx}
+-    (co : Cx.NatX B (G.op ⋙ S.hyper.eval X)) (c : Cx.NatX B B) (t : FilTest B)
+-    (h : Outcome I
+-      (show Cx.NatX (S.hyper.eval Y) (G.op ⋙ S.hyper.eval X) from (S.nat η).rg)
+-      (fun p => ((S.coeffs Y).cut p).ι.rg) co c t) :
+-    Outcome I
+-      (show Cx.NatX (S.hyper.eval Y) (G.op ⋙ S.hyper.eval X) from S.hyper.nat η)
+-      (fun p => (S.cut p).ι.hyper.eval Y) co c t := h
++private theorem transport304 {J : Type*} [Category* J] {I : Integrator J}
++    {L H B L' H' : J ⥤ Cx} {F F' : ℤ → J ⥤ Cx}
++    {log : Cx.NatX L H} {inc : ∀ p, Cx.NatX (F p) L}
++    {co : Cx.NatX B H} {c : Cx.NatX B B} {t : FilTest B}
++    {log' : Cx.NatX L' H'} {inc' : ∀ p, Cx.NatX (F' p) L'}
++    {co' : Cx.NatX B H'}
++    (el : L = L') (eh : H = H') (ef : ∀ p, F p = F' p)
++    (hl : HEq log log') (hi : ∀ p, HEq (inc p) (inc' p)) (hc : HEq co co')
++    (ho : Outcome I log inc co c t) :
++    Outcome I log' inc' co' c t := by
++  have ea := funext ef
++  subst F' L' H'
++  have ei : inc = inc' := funext fun p => eq_of_heq (hi p)
++  cases ei
++  cases eq_of_heq hl
++  cases eq_of_heq hc
++  exact ho
++
++private lemma hyper_nat304 {J : Type*} [Category* J] (S : DiffSpace.SheafTheory)
++    {X Y : J ⥤ DiffSpace} (η : X ⟶ Y) :
++    HEq (S.nat η).rg (S.hyper.nat η) :=
++  heq_of_eq (S.hyper_nat η).symm
++
++private lemma hyper_inc304 {J : Type*} [Category* J] (S : DiffSpace.SheafTheory)
++    (Y : J ⥤ DiffSpace) (p : ℤ) :
++    HEq ((S.coeffs Y).cut p).ι.rg ((S.cut p).ι.hyper.eval Y) :=
++  heq_of_eq ((S.cut p).ι.hyper_eval Y).symm
++
++private lemma hyper_co304 {J : Type*} [Category* J] {X : J ⥤ DiffSpace}
++    (v : DiffSpace.Scalars X ℂ) :
++    HEq v.over.constMap.single.rg v.augment :=
++  heq_of_eq v.augment_eq.symm
+@@ -165,3 +186,0 @@
+-private lemma co_rg : (co s).rg = restrictMap (toHol s) := rfl
+-
+-omit [LogPurity] in
+@@ -178,4 +197,7 @@
+-  rw [← co_rg, ← c_rg, ← weight_test]
+-  exact outcome_hyper deRham (G := SnPair.openF (Sp K)) (X := holSpaces s)
+-    (Y := logHolSpaces s) (spacesOpenHol s) (co s).rg (c s).rg
+-    ((j s).weightTest (B s)) (raw s I)
++  rw [← c_rg, ← weight_test]
++  exact transport304 (deRham.hyper_eval (logHolSpaces s)).symm
++    (deRham.hyper_eval (SnPair.openF _ ⋙ holSpaces s)).symm
++    (fun p => ((deRham.cut p).sh.hyper_eval (logHolSpaces s)).symm)
++    (hyper_nat304 deRham (spacesOpenHol s))
++    (hyper_inc304 deRham (logHolSpaces s))
++    (hyper_co304 ((Geo.holScalars s).reindex (SnPair.openF _))) (raw s I)

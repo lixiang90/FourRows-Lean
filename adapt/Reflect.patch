@@ -1,0 +1,57 @@
+--- a/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean
++++ b/OAI/NumberTheory/Transcendence/Deep/Relative/Reflect.lean
+@@ -35,0 +36,17 @@
++def asCoeffs304 {T : LogSch} (F : J ⥤ LogFam T) (A : Cell J) (i : ℤ)
++    (x : LogFam.hcell F A i) : (LogFam.coeffs F).hcell A i := x
++
++private lemma hyper_pin304 {I : Type*} [Category* I] {T : LogSch}
++    (F : I ⥤ LogFam T) (Z : J ⥤ I) (A : Cell J) (i : ℤ)
++    (x : LogFam.hcell F (A.map Z) i) :
++    hyperView304 DiffSpace.deRham (LogFam.spaces F) Z A i
++        (asCoeffs304 (Z ⋙ F) A i (LogFam.hpre F Z A i x)) =
++      Piece.pin Z A i (LogFam.DR F) x := rfl
++
++private lemma hyper_mapN304 {K : Type} [CommRing K] (Z : J ⥤ SchFT K) (A : Cell J)
++    (i : ℤ) (x : (A.map Z).HN i) :
++    hyperView304 DiffSpace.deRham (LogFam.spaces (LogFam.ofSFT (Sp K))) Z A i
++        (asCoeffs304 (fam Z) A i (A.mapN Z i x)) =
++      Piece.pin Z A i (Geo.N K) x :=
++  hyper_pin304 (LogFam.ofSFT (Sp K)) Z A i x
++
+@@ -38,4 +55,4 @@
+-    openClass Z Y i (Y.mapN Z i x) = (Y.map Z).fromN i x := by
+-  have h : openView Z Y i (Y.mapN Z i x) = Piece.pin Z Y i (Geo.N (Qpbar p)) x :=
+-    Piece.view_hpre Z Y i (LogFam.coeffs (LogFam.ofSFT (Sp (Qpbar p)))) x
+-  exact (openClass_apply Z Y i (Y.mapN Z i x)).trans
++    openClass Z Y i (asCoeffs304 (fam Z) Y i (Y.mapN Z i x)) = (Y.map Z).fromN i x := by
++  have h : openView Z Y i (asCoeffs304 (fam Z) Y i (Y.mapN Z i x)) = Piece.pin Z Y i (Geo.N (Qpbar p)) x :=
++    hyper_mapN304 Z Y i x
++  exact (openClass_apply Z Y i (asCoeffs304 (fam Z) Y i (Y.mapN Z i x))).trans
+@@ -53,0 +71,10 @@
++private lemma agrees_chart304 {K : Type} [CommRing K] {U : J ⥤ SchFT K}
++    {f : spaceOf (fam U) ⟶ plain M} {τ : A →+* K}
++    (g : SchemeU.Over M (fam U) (ident _) τ f)
++    {m : ℕ} (r : Ready (fam U) m) (Y : Cell J) (i : ℤ)
++    (y : (u M m).hcell Y i) :
++    Matches (permits_units U) (asCoeffs304 (fam U) Y i (ChartModel.wrapped g r Y i y))
++      ((g.pullU m).hcell Y i y) := by
++  erw [ChartModel.wrapped_apply, Over.pullD, CDGACoeffs.Map.hcell_post]
++  exact Matches.full (permits_units U) (r.level (ident _)) _
++
+@@ -56 +83,2 @@
+-    (overModel h e).Agrees (permits_units Z) m (ChartModel.wrapped h r Y i y) y := by
++    (overModel h e).Agrees (permits_units Z) m
++      (asCoeffs304 (fam Z) Y i (ChartModel.wrapped h r Y i y)) y := by
+@@ -58,4 +86 @@
+-  change Matches (permits_units Z) (ChartModel.wrapped h r Y i y)
+-    (((overModel h rfl).gen m).hcell Y i y)
+-  erw [ChartModel.wrapped_apply, Over.pullD, CDGACoeffs.Map.hcell_post]
+-  exact Matches.full (permits_units Z) (r.level (ident _)) _
++  exact agrees_chart304 h r Y i y
+@@ -72 +97 @@
+-  have ht : Ticket pp m hl (openClass Z Y i (ChartModel.wrapped h r Y i y)) y :=
++  have ht : Ticket pp m hl (openClass Z Y i (asCoeffs304 (fam Z) Y i (ChartModel.wrapped h r Y i y))) y :=
+@@ -74 +99,2 @@
+-  have he := (openClass_mapN Y i x).symm.trans (congrArg (openClass Z Y i) hx)
++  have he := (openClass_mapN Y i x).symm.trans
++    (congrArg (fun z => openClass Z Y i (asCoeffs304 (fam Z) Y i z)) hx)
